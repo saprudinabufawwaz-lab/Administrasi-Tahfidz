@@ -17349,7 +17349,16 @@ function settingsPage(){
               placeholder="Contoh: SDITQ Abu Bakr Ash-Shiddiq">
 
           </label>
-
+<!-- ALAMAT SEKOLAH -->
+<label class="block text-sm font-medium md:col-span-2">
+  Alamat Sekolah
+  <textarea
+    id="setInstitutionAddress"
+    rows="2"
+    class="mt-1 w-full p-3 border rounded-lg"
+    placeholder="Masukkan alamat lengkap sekolah"
+  >${esc(settings.institution_address || '')}</textarea>
+</label>
 
           <!-- LOGO LEMBAGA -->
 
@@ -17873,11 +17882,13 @@ async function saveSettings(e){
 
   id: 1,
 
-  institution_name:
-    $('setName').value.trim(),
+institution_name:
+  $('setName').value.trim(),
 
-  logo_url,
+institution_address:
+  $('setInstitutionAddress')?.value.trim() || '',
 
+logo_url,
   foundation_logo_url,
 
   background_url,
