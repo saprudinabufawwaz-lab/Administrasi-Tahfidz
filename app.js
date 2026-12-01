@@ -9551,6 +9551,7 @@ const safeMemos =
 
 async function raporExcelFillSheet(sheet, data){
 
+  sheet.getColumn('H').width = 14,29;
   /* =====================================================
      DATA DASAR
   ===================================================== */
@@ -9725,29 +9726,31 @@ sheet.getCell('F7').value =
     const memo =
       memos[i];
 
+/*
+ * NOMOR
+ *
+ * B12:B42 tetap mengikuti template.
+ * Tidak perlu ditulis ulang.
+ */
 
-    /*
-     * NOMOR
-     *
-     * B12:B42 tetap mengikuti template.
-     * Tidak perlu ditulis ulang.
-     */
+// Tebalkan semua nomor surah tanpa mengubah format font lainnya.
+for (let r = 12; r <= 42; r++) {
+  const cell = sheet.getCell(`B${r}`);
+  cell.font = {
+    ...(cell.font || {}),
+    bold: true
+  };
+}
 
-
-    if(memo){
-
-      /*
-       * JUZ
-       *
-       * C:E merupakan merged cell.
-       * Tulis hanya C.
-       */
-      sheet.getCell(
-        `C${row}`
-      ).value =
-        raporExcelText(
-          memo?.juz
-        );
+if (memo) {
+  /*
+   * JUZ
+   *
+   * C:E merupakan merged cell.
+   * Tulis hanya C.
+   */
+  sheet.getCell(`C${row}`).value =
+    raporExcelText(memo?.juz);
 
 
       /*
