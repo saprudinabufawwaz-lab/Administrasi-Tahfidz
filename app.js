@@ -9977,37 +9977,18 @@ if (memo) {
 
 
   /* =====================================================
-     TANGGAL TERBIT
-  ===================================================== */
+   TANGGAL TERBIT RAPOR
+===================================================== */
 
-  const tanggalTerbit =
-    data?.tanggalTerbit ||
-    (
-      typeof getRaporExportTanggalTerbit === 'function'
-        ? getRaporExportTanggalTerbit()
-        : settings?.rapor_tanggal_terbit ||
-          ''
-    );
+const tanggalText =
+  settings?.rapor_tanggal_terbit || '';
 
-
-  const tanggalText =
-    raporExcelFormatDate(
-      tanggalTerbit
-    );
-
-
-  /*
-   * I51 = TANGGAL TERBIT
-   *
-   * Hanya bagian tanggal dinamis
-   * yang diisi.
-   *
-   * Tulisan statis template tetap dipertahankan.
-   */
-  sheet.getCell('I51').value =
-    raporExcelText(
-      tanggalText
-    );
+/*
+ * C8 = TANGGAL TERBIT RAPOR
+ * Menggunakan teks persis dari Pengaturan.
+ */
+sheet.getCell('H51').value =
+  raporExcelText(tanggalText);
 
 
   /* =====================================================
@@ -17437,13 +17418,14 @@ function settingsPage(){
 
   <input
     id="setRaporTanggalTerbit"
-    type="date"
+    type="text"
     value="${esc(settings.rapor_tanggal_terbit || '')}"
     class="mt-1 w-full p-3 border rounded-lg"
+    placeholder="Contoh: Pasarkemis, 18 Desember 2026"
   >
 
   <span class="text-xs text-slate-500">
-    Tanggal ini digunakan secara otomatis pada semua Rapor Tahfidz.
+    Tulis tanggal dan tempat terbit rapor sesuai format yang diinginkan.
   </span>
 
 </label>
