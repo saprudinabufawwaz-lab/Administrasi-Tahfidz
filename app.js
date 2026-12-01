@@ -9548,7 +9548,11 @@ const safeMemos =
    G65 = Nama Kepala Sekolah
    G66 = NIPY Kepala Sekolah
 ========================================================= */
-
+function raporExcelNamaFormat(nama) {
+  return String(nama || '')
+    .toLowerCase()
+    .replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());
+}
 async function raporExcelFillSheet(sheet, data){
 
   sheet.getColumn('H').width = 14.29;
@@ -9588,42 +9592,21 @@ const schoolAddress =
   settings?.institution_address ||
   '';
 
-  /*
-   * F4 = NAMA MURID
-   *
-   * Nama murid dibuat BOLD.
-   */
-  sheet.getCell('F4').value =
-    raporExcelText(
-      studentName
-    );
-
-/* =====================================================
-   F4 = NAMA MURID
-   BOLD
-===================================================== */
-
-const f4 =
-  sheet.getCell('F4');
-
-f4.value =
-  raporExcelText(
-    studentName
-  );
-
-
-/*
- * Pertahankan seluruh format template,
- * tetapi paksa BOLD.
+ /*
+ * F4 = NAMA MURID
+ * Huruf awal setiap kata kapital.
+ * BOLD
  */
-const f4Font =
-  f4.font || {};
+const f4 = sheet.getCell('F4');
+
+f4.value = raporExcelNamaFormat(studentName);
+
+const f4Font = f4.font || {};
 
 f4.font = {
   ...f4Font,
   bold: true
 };
-
 
   /*
    * F5 = NIS / NISN
