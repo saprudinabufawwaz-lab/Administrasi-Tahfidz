@@ -7701,30 +7701,12 @@ async function getExportRaporData(
 
         }
 
-        const surahA =
-          RAPOR_SURAH_LIST.indexOf(
-            String(a.surah || '').trim()
-          );
+      const orderA = getRaporSurahOrder(a.surah);
+const orderB = getRaporSurahOrder(b.surah);
 
-        const surahB =
-          RAPOR_SURAH_LIST.indexOf(
-            String(b.surah || '').trim()
-          );
+return orderA - orderB;
 
-        const orderA =
-          surahA === -1
-            ? 999
-            : surahA;
-
-        const orderB =
-          surahB === -1
-            ? 999
-            : surahB;
-
-        return orderA - orderB;
-
-      });
-
+});
   /*
    * KELAS
    */
@@ -9339,20 +9321,8 @@ async function raporExcelGetStudentData(student){
            * urutan surat Al-Qur'an
            */
 
-          const surahA =
-            RAPOR_SURAH_LIST.indexOf(
-              String(
-                a.surah || ''
-              ).trim()
-            );
-
-          const surahB =
-            RAPOR_SURAH_LIST.indexOf(
-              String(
-                b.surah || ''
-              ).trim()
-            );
-
+     const surahA = getRaporSurahOrder(a.surah);
+const surahB = getRaporSurahOrder(b.surah);
 
           /*
            * Surat yang tidak ada
@@ -10641,30 +10611,29 @@ function getCurrentMemorizations(){
 
       // Jika Juz sama,
       // ikuti urutan surat yang sudah digunakan aplikasi
-      const surahA =
-        RAPOR_SURAH_LIST.indexOf(
-          String(a.surah || '').trim()
-        );
+    const orderA = getRaporSurahOrder(a.surah);
+const orderB = getRaporSurahOrder(b.surah);
 
-      const surahB =
-        RAPOR_SURAH_LIST.indexOf(
-          String(b.surah || '').trim()
-        );
-
-      // Surat yang tidak ditemukan diletakkan paling belakang
-      const orderA =
-        surahA === -1 ? 999 : surahA;
-
-      const orderB =
-        surahB === -1 ? 999 : surahB;
-
-      return orderA - orderB;
-
+return orderA - orderB;
     });
 
 }
 
+function normalizeRaporSurahName(name) {
+  return String(name || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[’‘'`´]/g, '')
+    .replace(/[\s\-‐-–—]/g, '');
+}
 
+function getRaporSurahOrder(name) {
+  const normalizedName = normalizeRaporSurahName(name);
+  const index = RAPOR_SURAH_LIST.findIndex(
+    surah => normalizeRaporSurahName(surah) === normalizedName
+  );
+  return index === -1 ? 999 : index;
+}
 function renderRaporWorkspace(){
 
   const st =
