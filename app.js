@@ -9551,7 +9551,7 @@ const safeMemos =
 
 async function raporExcelFillSheet(sheet, data){
 
-  sheet.getColumn('H').width = 14,29;
+  sheet.getColumn('H').width = 14.29;
   /* =====================================================
      DATA DASAR
   ===================================================== */
