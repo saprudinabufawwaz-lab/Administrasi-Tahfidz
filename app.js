@@ -9583,7 +9583,9 @@ async function raporExcelFillSheet(sheet, data){
   const schoolName =
     settings?.institution_name ||
     '';
-
+const schoolAddress =
+  settings?.institution_address ||
+  '';
 
   /*
    * F4 = NAMA MURID
@@ -9640,13 +9642,11 @@ f4.font = {
     );
 
 
-  /*
-   * F7 JANGAN DIUBAH
-   *
-   * Alamat sekolah tidak otomatis
-   * karena tidak ada sumber data alamat
-   * yang digunakan oleh exporter.
-   */
+ /*
+ * F7 = ALAMAT SEKOLAH
+ */
+sheet.getCell('F7').value =
+  raporExcelText(schoolAddress);
 
 
   /* =====================================================
