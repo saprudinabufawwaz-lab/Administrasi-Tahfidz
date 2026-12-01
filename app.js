@@ -10620,13 +10620,19 @@ return orderA - orderB;
 }
 
 function normalizeRaporSurahName(name) {
-  return String(name || '')
+  const normalized = String(name || '')
     .toLowerCase()
     .trim()
     .replace(/[’‘'`´]/g, '')
     .replace(/[\s\-‐-–—]/g, '');
-}
 
+  // Samakan variasi penulisan Al-Ghasyiyah
+  if (normalized === 'algasyiyah') {
+    return 'alghasyiyah';
+  }
+
+  return normalized;
+}
 function getRaporSurahOrder(name) {
   const normalizedName = normalizeRaporSurahName(name);
   const index = RAPOR_SURAH_LIST.findIndex(
