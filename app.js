@@ -9556,6 +9556,7 @@ function raporExcelNamaFormat(nama) {
 async function raporExcelFillSheet(sheet, data){
 
   sheet.getColumn('H').width = 14.29;
+  sheet.getColumn('I').width = 3.46;
   /* =====================================================
      DATA DASAR
   ===================================================== */
