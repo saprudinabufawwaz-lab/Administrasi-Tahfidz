@@ -9553,6 +9553,17 @@ function raporExcelNamaFormat(nama) {
     .toLowerCase()
     .replace(/\b\p{L}/gu, huruf => huruf.toUpperCase());
 }
+
+function raporExcelNamaHalaqah(nama) {
+  const teks = String(nama || '').trim();
+
+  if (/^tahsin\b/i.test(teks)) return 'Tahsin';
+  if (/^reguler\b/i.test(teks)) return 'Reguler';
+  if (/^akselerasi\b/i.test(teks)) return 'Akselerasi';
+
+  // Jika tidak cocok kategori di atas, tampilkan nama aslinya
+  return teks;
+}
 async function raporExcelFillSheet(sheet, data){
 
   sheet.getColumn('H').width = 14.29;
@@ -9665,14 +9676,14 @@ sheet.getCell('F7').value =
     );
 
 
-  /*
-   * K5 = HALAQOH
-   */
-  sheet.getCell('K5').value =
-    raporExcelText(
-      hal?.nama ||
-      ''
-    );
+/*
+ * K5 = HALAQAH
+ * Tampilkan kategori halaqah saja, tanpa nomor atau keterangan tambahan
+ */
+sheet.getCell('K5').value =
+  raporExcelNamaHalaqah(
+    raporExcelText(hal?.nama || '')
+  );
 
 
   /*
