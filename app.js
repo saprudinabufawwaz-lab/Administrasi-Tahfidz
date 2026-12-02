@@ -9975,21 +9975,19 @@ if (memo) {
       ''
     );
 
-
-  /* =====================================================
+/* =====================================================
    TANGGAL TERBIT RAPOR
+   H51 = Teks tanggal lengkap dari Pengaturan
 ===================================================== */
 
 const tanggalText =
   settings?.rapor_tanggal_terbit || '';
 
-/*
- * C8 = TANGGAL TERBIT RAPOR
- * Menggunakan teks persis dari Pengaturan.
- */
 sheet.getCell('H51').value =
   raporExcelText(tanggalText);
 
+// Hapus tanggal dinamis lama di I51
+sheet.getCell('I51').value = null;
 
   /* =====================================================
      GURU TAHFIDZ
