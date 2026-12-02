@@ -9675,7 +9675,10 @@ sheet.getCell('F7').value =
       ''
     );
 
-
+/*
+ * H5 = LABEL HALAQAH
+ */
+sheet.getCell('H5').value = 'Halaqah';
 /*
  * K5 = HALAQAH
  * Tampilkan kategori halaqah saja, tanpa nomor atau keterangan tambahan
