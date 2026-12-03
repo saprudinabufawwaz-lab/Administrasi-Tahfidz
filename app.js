@@ -9972,37 +9972,15 @@ if (memo) {
       nilaiAkhir
     );
 
-
 /* =====================================================
-   CATATAN GURU
-   F48:K49 = MERGED CELL
-===================================================== */
-
-sheet.mergeCells('F48:K49');
-
-const catatanCell = sheet.getCell('F48');
-
-catatanCell.value =
-  raporExcelText(
-    assessment?.catatan || ''
-  );
-
-catatanCell.alignment = {
-  horizontal: 'left',
-  vertical: 'middle',
-  wrapText: true,
-  indent: 0
-};
-
-sheet.getRow(48).height = 25;
-sheet.getRow(49).height = 25;
-
-  /* =====================================================
    CATATAN GURU
    B48 = LABEL CATATAN GURU
    E48 = TITIK DUA
-   F48:K49 = ISI CATATAN
+   F48:K49 = MERGED CELL
 ===================================================== */
+
+// Gabungkan area catatan
+sheet.mergeCells('F48:K49');
 
 // B48 = LABEL CATATAN GURU
 const labelCatatan = sheet.getCell('B48');
@@ -10034,6 +10012,10 @@ catatanCell.alignment = {
   wrapText: true,
   indent: 0
 };
+
+// Tinggi baris catatan
+sheet.getRow(48).height = 25;
+sheet.getRow(49).height = 25;
   /* =====================================================
    TANGGAL TERBIT RAPOR
    H51 = Teks tanggal lengkap dari Pengaturan
