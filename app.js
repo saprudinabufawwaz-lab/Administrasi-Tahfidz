@@ -9976,18 +9976,26 @@ if (memo) {
   /* =====================================================
      CATATAN GURU
   ===================================================== */
+ /*
+ * F48 = CATATAN GURU
+ * Teks otomatis turun ke baris berikutnya
+ */
+const catatanCell = sheet.getCell('F48');
 
-  /*
-   * F48 = CATATAN
-   *
-   * Cell area catatan merupakan merged cell.
-   * Tulis pada F48.
-   */
-  sheet.getCell('F48').value =
-    raporExcelText(
-      assessment?.catatan ||
-      ''
-    );
+catatanCell.value =
+  raporExcelText(
+    assessment?.catatan || ''
+  );
+
+catatanCell.alignment = {
+  ...(catatanCell.alignment || {}),
+  wrapText: true,
+  vertical: 'top',
+  horizontal: 'left'
+};
+
+// Berikan ruang lebih untuk teks catatan
+sheet.getRow(48).height = 40;
 
 /* =====================================================
    TANGGAL TERBIT RAPOR
