@@ -10584,138 +10584,74 @@ function getCurrentRapor(){
 }
 
 
+function getCurrentMemorizations(){
 
-/* =====================================================
-   STANDAR NAMA DAN URUTAN SURAH RAPOR
-   Mengikuti RAPOR_SURAH_LIST
-===================================================== */
+  const st =
+    window.raporState || {};
 
-function normalizeRaporSurahName(name) {
-  return String(name || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[’‘'`´]/g, '')
-    .replace(/[\\s\\-‐-–—]/g, '');
-}
+  if(!st.student_id){
 
-
-/*
- * Mengubah variasi nama lama menjadi
- * nama standar dari pilihan surah.
- */
-function raporCanonicalSurahName(name) {
-
-  const normalized = normalizeRaporSurahName(name);
-
-  const aliases = {
-    // Surah 94
-    'asy syarh': 'Al-Insyirah',
-    'assyarh': 'Al-Insyirah',
-
-    // Surah 93
-    'adduha': 'Ad-Duha',
-    'addhuha': 'Ad-Duha',
-
-    // Surah 96
-    'alalaq': 'Al-Alaq',
-
-    // Surah 101
-    'alqariah': "Al-Qari'ah",
-
-    // Surah 102
-    'attakasur': 'At-Takatsur',
-    'attakatsur': 'At-Takatsur',
-
-    // Surah 108
-    'alkausar': 'Al-Kawthar',
-    'alkautsar': 'Al-Kawthar',
-
-    // Surah 111
-    'allahab': 'Al-Masad',
-    'almasad': 'Al-Masad',
-
-    // Surah 114
-    'annas': 'An-Naas',
-
-    // Surah 88
-    'algasyiyah': 'Al-Ghasyiyah',
-    'alghasiyah': 'Al-Ghasyiyah'
-  };
-
-  if (aliases[normalized]) {
-    return aliases[normalized];
-  }
-
-  const found = RAPOR_SURAH_LIST.find(
-    surah =>
-      normalizeRaporSurahName(surah) === normalized
-  );
-
-  return found || String(name || '');
-}
-
-
-/*
- * Mengambil urutan surah berdasarkan
- * daftar pilihan surah aplikasi.
- */
-function getRaporSurahOrder(name) {
-
-  const canonical =
-    raporCanonicalSurahName(name);
-
-  const normalized =
-    normalizeRaporSurahName(canonical);
-
-  const index = RAPOR_SURAH_LIST.findIndex(
-    surah =>
-      normalizeRaporSurahName(surah) === normalized
-  );
-
-  return index === -1 ? 999 : index;
-}
-
-
-/* =====================================================
-   DATA HAFALAN RAPOR
-   Nama diseragamkan dan diurutkan
-===================================================== */
-
-function getCurrentMemorizations() {
-
-  const st = window.raporState || {};
-
-  if (!st.student_id) {
     return [];
+
   }
 
   return cache.memorizations
 
     .filter(x =>
+
       x.student_id === st.student_id &&
+
       x.academic_year === st.academic_year &&
+
       x.semester === st.semester
+
     )
 
-    // Samakan nama surah dengan pilihan surah
-    .map(x => ({
-      ...x,
-      surah: raporCanonicalSurahName(x.surah)
-    }))
+    .sort((a,b) => {
 
-    // Urutkan berdasarkan Juz dan urutan surah
-    .sort((a, b) => {
+      const juzA =
+        Number(a.juz || 0);
 
-      const juzA = Number(a.juz || 0);
-      const juzB = Number(b.juz || 0);
+      const juzB =
+        Number(b.juz || 0);
 
-      if (juzA !== juzB) {
+      // Urutkan berdasarkan Juz terlebih dahulu
+      if(juzA !== juzB){
+
         return juzA - juzB;
+
       }
 
-      return getRaporSurahOrder(a.surah) -
-             getRaporSurahOrder(b.surah);
+      // Jika Juz sama,
+      // ikuti urutan surat yang sudah digunakan aplikasi
+    const orderA = getRaporSurahOrder(a.surah);
+const orderB = getRaporSurahOrder(b.surah);
+
+return orderA - orderB;
     });
+
+}
+
+function normalizeRaporSurahName(name) {
+  const normalized = String(name || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[’‘'`´]/g, '')
+    .replace(/[\s\-‐-–—]/g, '');
+
+  // Samakan variasi penulisan Al-Ghasyiyah
+  if (normalized === 'algasyiyah') {
+    return 'alghasyiyah';
+  }
+
+  return normalized;
+}
+function getRaporSurahOrder(name) {
+  const normalizedName = normalizeRaporSurahName(name);
+  const index = RAPOR_SURAH_LIST.findIndex(
+    surah => normalizeRaporSurahName(surah) === normalizedName
+  );
+  return index === -1 ? 999 : index;
 }
 function renderRaporWorkspace(){
 
