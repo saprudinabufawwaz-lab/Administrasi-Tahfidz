@@ -9703,7 +9703,7 @@ function raporExcelNamaHalaqah(nama) {
   // Jika tidak cocok kategori di atas, tampilkan nama aslinya
   return teks;
 }
-async function raporExcelFillSheet(sheet, data){
+async function raporExcelFillSheet(sheet, data, options = {}){
 
   sheet.getColumn('H').width = 14.29;
   sheet.getColumn('I').width = 3.46;
@@ -9721,7 +9721,11 @@ async function raporExcelFillSheet(sheet, data){
     Array.isArray(data?.memos)
       ? data.memos
       : [];
+const memoOffset = Number.isInteger(options.memoOffset)
+  ? options.memoOffset
+  : 0;
 
+const showFinalGrade = options.showFinalGrade !== false;
 
   /* =====================================================
      IDENTITAS MURID
@@ -9860,9 +9864,8 @@ sheet.getCell('K5').value =
     const row =
       12 + i;
 
-    const memo =
-      memos[i];
-
+  const memo =
+  memos[memoOffset + i];
 /*
  * NOMOR
  *
@@ -10106,10 +10109,10 @@ if (memo) {
   /*
    * J46 = NILAI AKHIR
    */
-  sheet.getCell('J46').value =
-    raporExcelNumber(
-      nilaiAkhir
-    );
+ sheet.getCell('J46').value =
+  showFinalGrade
+    ? raporExcelNumber(nilaiAkhir)
+    : null;
 
 /* =====================================================
    CATATAN GURU
@@ -10324,6 +10327,7 @@ sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
    EXPORT SATU MURID
 ========================================================= */
 
+
 async function exportRaporExcel(){
 
   try{
@@ -10332,44 +10336,32 @@ async function exportRaporExcel(){
       window.raporState || {};
 
     if(!st.student_id){
-
       return toast(
         'Silakan pilih murid terlebih dahulu.',
         'err'
       );
-
     }
 
-
     const students =
-      typeof getRaporAllowedStudents ===
-      'function'
+      typeof getRaporAllowedStudents === 'function'
         ? getRaporAllowedStudents()
         : (
-            typeof getRaporStudentsForExport ===
-            'function'
+            typeof getRaporStudentsForExport === 'function'
               ? getRaporStudentsForExport()
               : []
           );
 
-
     const student =
       students.find(
-        x =>
-          x.id ===
-          st.student_id
+        x => x.id === st.student_id
       );
 
-
     if(!student){
-
       return toast(
         'Murid tidak ditemukan atau tidak termasuk hak akses Anda.',
         'err'
       );
-
     }
-
 
     const teacherResolution =
       getRaporHalaqohTeacher(student);
@@ -10381,43 +10373,85 @@ async function exportRaporExcel(){
     const {
       workbook,
       sheet: templateSheet
-    } =
-      await raporExcelLoadTemplate();
-
+    } = await raporExcelLoadTemplate();
 
     const data =
-      await raporExcelGetStudentData(
-        student
+      await raporExcelGetStudentData(student);
+
+    const memos =
+      Array.isArray(data?.memos)
+        ? data.memos
+        : [];
+
+    // Maksimal dua sheet atau 62 surah.
+    if(memos.length > 62){
+      throw new Error(
+        'Jumlah hafalan melebihi kapasitas dua sheet (62 surah).'
       );
+    }
 
+    const usedNames = new Set();
 
-    raporExcelFillSheet(
-      templateSheet,
-      data
-    );
-
-
-    /* -------------------------------------------------------
-       Nama sheet
-    ------------------------------------------------------- */
-
-    const usedNames =
-      new Set();
-
+    // Nama sheet pertama.
     templateSheet.name =
       raporExcelSafeSheetName(
         student.nama,
         usedNames
       );
 
+    if(memos.length <= 31){
 
-    /* -------------------------------------------------------
-       Download
-    ------------------------------------------------------- */
+      // Hafalan maksimal 31 surah: satu sheet.
+      await raporExcelFillSheet(
+        templateSheet,
+        data,
+        {
+          memoOffset: 0,
+          showFinalGrade: true
+        }
+      );
 
+    }else{
+
+      // Hafalan 32–62 surah: buat sheet kedua
+      // berdasarkan template asli sebelum sheet pertama diisi.
+      const secondSheet =
+        raporExcelCopyWorksheet(
+          workbook,
+          templateSheet,
+          raporExcelSafeSheetName(
+            `${student.nama} Lanjutan`,
+            usedNames
+          )
+        );
+
+      // SHEET 1: Surah 1–31.
+      // Nilai akhir dikosongkan.
+      await raporExcelFillSheet(
+        templateSheet,
+        data,
+        {
+          memoOffset: 0,
+          showFinalGrade: false
+        }
+      );
+
+      // SHEET 2: Surah 32–62.
+      // Nilai akhir ditampilkan di sini.
+      await raporExcelFillSheet(
+        secondSheet,
+        data,
+        {
+          memoOffset: 31,
+          showFinalGrade: true
+        }
+      );
+
+    }
+
+    // Download file Excel.
     const buffer =
       await workbook.xlsx.writeBuffer();
-
 
     const blob =
       new Blob(
@@ -10428,42 +10462,30 @@ async function exportRaporExcel(){
         }
       );
 
-
     const url =
-      URL.createObjectURL(
-        blob
-      );
-
+      URL.createObjectURL(blob);
 
     const a =
-      document.createElement(
-        'a'
-      );
+      document.createElement('a');
 
-    a.href =
-      url;
+    a.href = url;
 
     a.download =
       `Rapor Tahfidz - ${student.nama || 'Murid'}.xlsx`;
 
     document.body.appendChild(a);
-
     a.click();
-
     a.remove();
 
-
     setTimeout(
-      () =>
-        URL.revokeObjectURL(
-          url
-        ),
-      2000
+      () => URL.revokeObjectURL(url),
+      10000
     );
 
-
     toast(
-      'Rapor berhasil diunduh.'
+      memos.length > 31
+        ? 'Rapor berhasil diunduh dalam 2 sheet.'
+        : 'Rapor berhasil diunduh.'
     );
 
   }catch(error){
@@ -10483,16 +10505,6 @@ async function exportRaporExcel(){
   }
 
 }
-
-
-/* =========================================================
-   DOWNLOAD SEMUA RAPOR BERDASARKAN KELAS
-   ---------------------------------------------------------
-   1 FILE XLSX
-   1 SHEET = 1 MURID
-   Guru boleh mengunduh semua murid dalam kelas yang diampu,
-   walaupun murid-murid tersebut berasal dari halaqoh berbeda.
-========================================================= */
 
 async function exportRaporExcelHalaqoh(){
 
