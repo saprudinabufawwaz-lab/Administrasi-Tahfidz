@@ -9973,13 +9973,13 @@ if (memo) {
     );
 
 
-  /* =====================================================
-     CATATAN GURU
-  ===================================================== */
- /*
- * F48 = CATATAN GURU
- * Teks otomatis turun ke baris berikutnya
- */
+/* =====================================================
+   CATATAN GURU
+   F48:K49 = MERGED CELL
+===================================================== */
+
+sheet.mergeCells('F48:K49');
+
 const catatanCell = sheet.getCell('F48');
 
 catatanCell.value =
@@ -9988,16 +9988,15 @@ catatanCell.value =
   );
 
 catatanCell.alignment = {
-  ...(catatanCell.alignment || {}),
+  horizontal: 'left',
+  vertical: 'middle',
   wrapText: true,
-  vertical: 'top',
-  horizontal: 'left'
+  indent: 0
 };
 
-// Berikan ruang lebih untuk teks catatan
-sheet.getRow(48).height = 40;
-
-/* =====================================================
+sheet.getRow(48).height = 25;
+sheet.getRow(49).height = 25;
+  /* =====================================================
    TANGGAL TERBIT RAPOR
    H51 = Teks tanggal lengkap dari Pengaturan
 ===================================================== */
