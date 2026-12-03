@@ -4567,14 +4567,14 @@ const RAPOR_SURAH_ALIASES = {
   "al maun": "Al-Ma'un",
 
   // Al-Kawthar
-  "al kausar": "Al-Kawthar",
-  "al kautsar": "Al-Kawthar",
-  "al kautsar": "Al-Kawthar",
+  "al kausar": "Al-Kautsar",
+  "al kautsar": "Al-Kautsar",
+  "al kautsar": "Al-Kautsar",
 
   // Al-Masad
-  "al lahab": "Al-Masad",
-  "al lahb": "Al-Masad",
-  "al masad": "Al-Masad",
+  "al lahab": "Al-Lahab",
+  "al lahb": "Al-Lahab",
+  "al masad": "Al-Lahab",
 
   // An-Naas
   "an nas": "An-Naas",
