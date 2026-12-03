@@ -8958,6 +8958,7 @@ function raporExcelSafeSheetName(
    dan format yang sama dengan template.
 ========================================================= */
 
+
 function raporExcelCopyWorksheet(
   workbook,
   sourceSheet,
@@ -8965,74 +8966,60 @@ function raporExcelCopyWorksheet(
 ){
 
   const targetSheet =
-    workbook.addWorksheet(
-      newName
-    );
+    workbook.addWorksheet(newName);
 
-
-  /* -------------------------------------------------------
-     PROPERTIES
-  ------------------------------------------------------- */
-
+  // PROPERTIES
   targetSheet.properties =
     JSON.parse(
-      JSON.stringify(
-        sourceSheet.properties || {}
-      )
+      JSON.stringify(sourceSheet.properties || {})
     );
 
-
-  /* -------------------------------------------------------
-     PAGE SETUP
-  ------------------------------------------------------- */
-
+  // PAGE SETUP
   targetSheet.pageSetup =
     JSON.parse(
-      JSON.stringify(
-        sourceSheet.pageSetup || {}
-      )
+      JSON.stringify(sourceSheet.pageSetup || {})
     );
-
 
   targetSheet.pageMargins =
     JSON.parse(
-      JSON.stringify(
-        sourceSheet.pageMargins || {}
-      )
+      JSON.stringify(sourceSheet.pageMargins || {})
     );
-
 
   targetSheet.views =
     JSON.parse(
-      JSON.stringify(
-        sourceSheet.views || []
-      )
+      JSON.stringify(sourceSheet.views || [])
     );
 
-
   if(sourceSheet.headerFooter){
-
     targetSheet.headerFooter =
       JSON.parse(
-        JSON.stringify(
-          sourceSheet.headerFooter
-        )
+        JSON.stringify(sourceSheet.headerFooter)
       );
-
   }
 
+  // MERGED CELLS HARUS DIBUAT TERLEBIH DAHULU
+  if(Array.isArray(sourceSheet.model?.merges)){
+    sourceSheet.model.merges.forEach(
+      mergeRange => {
+        try{
+          targetSheet.mergeCells(mergeRange);
+        }catch(error){
+          console.warn(
+            'Merge template dilewati:',
+            mergeRange,
+            error
+          );
+        }
+      }
+    );
+  }
 
-  /* -------------------------------------------------------
-     COLUMN WIDTH
-  ------------------------------------------------------- */
-
+  // COLUMN WIDTH DAN STYLE
   sourceSheet.columns.forEach(
     (sourceColumn, index) => {
 
       const targetColumn =
-        targetSheet.getColumn(
-          index + 1
-        );
+        targetSheet.getColumn(index + 1);
 
       targetColumn.width =
         sourceColumn.width;
@@ -9044,29 +9031,19 @@ function raporExcelCopyWorksheet(
         sourceColumn.outlineLevel;
 
       targetColumn.style =
-        sourceColumn.style;
-
+        JSON.parse(
+          JSON.stringify(sourceColumn.style || {})
+        );
     }
   );
 
-
-  /* -------------------------------------------------------
-     ROW HEIGHT / HIDDEN
-  ------------------------------------------------------- */
-
+  // ROW HEIGHT DAN PROPERTIES
   sourceSheet.eachRow(
-    {
-      includeEmpty: true
-    },
-    (
-      sourceRow,
-      rowNumber
-    ) => {
+    { includeEmpty: true },
+    (sourceRow, rowNumber) => {
 
       const targetRow =
-        targetSheet.getRow(
-          rowNumber
-        );
+        targetSheet.getRow(rowNumber);
 
       targetRow.height =
         sourceRow.height;
@@ -9080,31 +9057,24 @@ function raporExcelCopyWorksheet(
       targetRow.collapsed =
         sourceRow.collapsed;
 
+      if(sourceRow.style){
+        targetRow.style =
+          JSON.parse(
+            JSON.stringify(sourceRow.style)
+          );
+      }
+
     }
   );
 
-
-  /* -------------------------------------------------------
-     CELL CONTENT + STYLE
-  ------------------------------------------------------- */
-
+  // SALIN ISI DAN SELURUH FORMAT
   sourceSheet.eachRow(
-    {
-      includeEmpty: true
-    },
-    (
-      sourceRow,
-      rowNumber
-    ) => {
+    { includeEmpty: true },
+    (sourceRow, rowNumber) => {
 
       sourceRow.eachCell(
-        {
-          includeEmpty: true
-        },
-        (
-          sourceCell,
-          columnNumber
-        ) => {
+        { includeEmpty: true },
+        (sourceCell, columnNumber) => {
 
           const targetCell =
             targetSheet.getCell(
@@ -9112,123 +9082,64 @@ function raporExcelCopyWorksheet(
               columnNumber
             );
 
-
-          /* VALUE */
-
-          if(
-            sourceCell.value !==
-            undefined
-          ){
-
+          // VALUE
+          if(sourceCell.value !== undefined){
             targetCell.value =
               sourceCell.value;
-
           }
 
-
-          /* STYLE */
-
+          // STYLE
           if(sourceCell.style){
-
             targetCell.style =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.style
-                )
+                JSON.stringify(sourceCell.style)
               );
-
           }
 
-
-          /* NUMBER FORMAT */
-
-          if(
-            sourceCell.numFmt
-          ){
-
+          // NUMBER FORMAT
+          if(sourceCell.numFmt){
             targetCell.numFmt =
               sourceCell.numFmt;
-
           }
 
-
-          /* FONT */
-
-          if(
-            sourceCell.font
-          ){
-
+          // FONT
+          if(sourceCell.font){
             targetCell.font =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.font
-                )
+                JSON.stringify(sourceCell.font)
               );
-
           }
 
-
-          /* FILL */
-
-          if(
-            sourceCell.fill
-          ){
-
+          // FILL
+          if(sourceCell.fill){
             targetCell.fill =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.fill
-                )
+                JSON.stringify(sourceCell.fill)
               );
-
           }
 
-
-          /* BORDER */
-
-          if(
-            sourceCell.border
-          ){
-
+          // BORDER
+          if(sourceCell.border){
             targetCell.border =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.border
-                )
+                JSON.stringify(sourceCell.border)
               );
-
           }
 
-
-          /* ALIGNMENT */
-
-          if(
-            sourceCell.alignment
-          ){
-
+          // ALIGNMENT
+          if(sourceCell.alignment){
             targetCell.alignment =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.alignment
-                )
+                JSON.stringify(sourceCell.alignment)
               );
-
           }
 
-
-          /* PROTECTION */
-
-          if(
-            sourceCell.protection
-          ){
-
+          // PROTECTION
+          if(sourceCell.protection){
             targetCell.protection =
               JSON.parse(
-                JSON.stringify(
-                  sourceCell.protection
-                )
+                JSON.stringify(sourceCell.protection)
               );
-
           }
 
         }
@@ -9237,50 +9148,8 @@ function raporExcelCopyWorksheet(
     }
   );
 
-
-  /* -------------------------------------------------------
-     MERGED CELLS
-  ------------------------------------------------------- */
-
-  if(
-    Array.isArray(
-      sourceSheet.model?.merges
-    )
-  ){
-
-    sourceSheet.model.merges.forEach(
-      mergeRange => {
-
-        try{
-
-          targetSheet.mergeCells(
-            mergeRange
-          );
-
-        }catch(error){
-
-          console.warn(
-            'Merge template dilewati:',
-            mergeRange,
-            error
-          );
-
-        }
-
-      }
-    );
-
-  }
-
-
   return targetSheet;
-
 }
-
-
-/* =========================================================
-   AMBIL DATA RAPOR SATU MURID
-========================================================= */
 
 function getRaporHalaqohTeacher(student){
   if(!student?.halaqoh_id){
