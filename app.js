@@ -10125,6 +10125,12 @@ g66.font = {
   ...(g66.font || {}),
   bold: false
 };
+
+  /*
+ * B52 = LABEL ORANG TUA/WALI MURID
+ * Kapitalisasi huruf M pada Murid
+ */
+sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
   /* =====================================================
      GRIDLINES
   ===================================================== */
