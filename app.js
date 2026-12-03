@@ -9996,6 +9996,44 @@ catatanCell.alignment = {
 
 sheet.getRow(48).height = 25;
 sheet.getRow(49).height = 25;
+
+  /* =====================================================
+   CATATAN GURU
+   B48 = LABEL CATATAN GURU
+   E48 = TITIK DUA
+   F48:K49 = ISI CATATAN
+===================================================== */
+
+// B48 = LABEL CATATAN GURU
+const labelCatatan = sheet.getCell('B48');
+
+labelCatatan.alignment = {
+  ...(labelCatatan.alignment || {}),
+  vertical: 'top'
+};
+
+// E48 = TITIK DUA
+const titikDuaCatatan = sheet.getCell('E48');
+
+titikDuaCatatan.alignment = {
+  ...(titikDuaCatatan.alignment || {}),
+  vertical: 'top'
+};
+
+// F48:K49 = ISI CATATAN
+const catatanCell = sheet.getCell('F48');
+
+catatanCell.value =
+  raporExcelText(
+    assessment?.catatan || ''
+  );
+
+catatanCell.alignment = {
+  horizontal: 'left',
+  vertical: 'top',
+  wrapText: true,
+  indent: 0
+};
   /* =====================================================
    TANGGAL TERBIT RAPOR
    H51 = Teks tanggal lengkap dari Pengaturan
