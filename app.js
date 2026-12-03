@@ -10680,10 +10680,7 @@ function renderRaporWorkspace(){
     getCurrentRapor();
 
 
- // Urutan Detail Hafalan mengikuti pilihan surah input nilai
 const memos = getCurrentMemorizations().slice().sort((a, b) => {
-
-  // Urutkan Juz terlebih dahulu
   const juzA = Number(a.juz || 0);
   const juzB = Number(b.juz || 0);
 
@@ -10691,21 +10688,11 @@ const memos = getCurrentMemorizations().slice().sort((a, b) => {
     return juzA - juzB;
   }
 
-  // Urutkan nama surah sesuai RAPOR_SURAH_LIST
-  const orderA = RAPOR_SURAH_LIST.findIndex(
-    surah =>
-      normalizeRaporSurahName(surah) ===
-      normalizeRaporSurahName(a.surah)
-  );
+  const indexA = RAPOR_SURAH_LIST.indexOf(a.surah);
+  const indexB = RAPOR_SURAH_LIST.indexOf(b.surah);
 
-  const orderB = RAPOR_SURAH_LIST.findIndex(
-    surah =>
-      normalizeRaporSurahName(surah) ===
-      normalizeRaporSurahName(b.surah)
-  );
-
-  return (orderA === -1 ? 999 : orderA) -
-         (orderB === -1 ? 999 : orderB);
+  return (indexA === -1 ? 999 : indexA) -
+         (indexB === -1 ? 999 : indexB);
 });
 
 
