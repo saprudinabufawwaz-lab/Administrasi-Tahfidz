@@ -10680,20 +10680,7 @@ function renderRaporWorkspace(){
     getCurrentRapor();
 
 
-const memos = getCurrentMemorizations().slice().sort((a, b) => {
-  const juzA = Number(a.juz || 0);
-  const juzB = Number(b.juz || 0);
-
-  if (juzA !== juzB) {
-    return juzA - juzB;
-  }
-
-  const indexA = RAPOR_SURAH_LIST.indexOf(a.surah);
-  const indexB = RAPOR_SURAH_LIST.indexOf(b.surah);
-
-  return (indexA === -1 ? 999 : indexA) -
-         (indexB === -1 ? 999 : indexB);
-});
+const memos = getCurrentMemorizations();
 
 
   const cls =
