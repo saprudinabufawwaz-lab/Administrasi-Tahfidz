@@ -4472,7 +4472,7 @@ const RAPOR_SURAH_LIST = [
   'Al-Fil',
   'Quraisy',
   'Al-Ma\'un',
-  'Al-Kawthar',
+  'Al-Kautsar',
   'Al-Kafirun',
   'An-Nasr',
   'Al-Masad',
