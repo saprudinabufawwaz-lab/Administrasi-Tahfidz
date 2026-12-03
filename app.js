@@ -4475,7 +4475,7 @@ const RAPOR_SURAH_LIST = [
   'Al-Kautsar',
   'Al-Kafirun',
   'An-Nasr',
-  'Al-Masad',
+  'Al-Lahab',
   'Al-Ikhlas',
   'Al-Falaq',
   'An-Naas'
