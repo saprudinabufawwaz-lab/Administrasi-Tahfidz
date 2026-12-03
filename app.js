@@ -4480,6 +4480,145 @@ const RAPOR_SURAH_LIST = [
   'Al-Falaq',
   'An-Naas'
 ];
+
+const RAPOR_SURAH_ALIASES = {
+  // Ali Imran
+  "al imran": "Ali 'Imran",
+
+  // An-Nisa
+  "an nisaa": "An-Nisa",
+  "an nisa": "An-Nisa",
+
+  // Al-Maidah
+  "al maidah": "Al-Ma'idah",
+  "al ma'idah": "Al-Ma'idah",
+
+  // Al-Araf
+  "al araf": "Al-A'raf",
+
+  // At-Taubah
+  "at taubah": "At-Taubah",
+  "at tawbah": "At-Taubah",
+
+  // Al-Muminun
+  "al muminun": "Al-Mu'minun",
+
+  // Al-Ankabut
+  "al ankabut": "Al-Ankabut",
+
+  // Al-Jasiyah
+  "al jasiyah": "Al-Jasiyah",
+
+  // Al-Waqiah
+  "al waqiah": "Al-Waqi'ah",
+
+  // Al-Jumuah
+  "al jumuah": "Al-Jumu'ah",
+
+  // Al-Maarij
+  "al maarij": "Al-Ma'arij",
+
+  // Al-Muddassir
+  "al muddatsir": "Al-Muddassir",
+  "al mudassir": "Al-Muddassir",
+
+  // An-Naziat
+  "an naziat": "An-Nazi'at",
+
+  // Abasa
+  "abasa": "'Abasa",
+
+  // Al-Ala
+  "al ala": "Al-A'la",
+
+  // Al-Ghasyiyah
+  "al ghasiyah": "Al-Ghasyiyah",
+  "al ghasiyah": "Al-Ghasyiyah",
+  "al gasyiyah": "Al-Ghasyiyah",
+  "al ghasyiah": "Al-Ghasyiyah",
+
+  // Ad-Duha
+  "ad duha": "Ad-Duha",
+  "ad dhuha": "Ad-Duha",
+
+  // Al-Insyirah
+  "asy syarh": "Al-Insyirah",
+  "al insyirah": "Al-Insyirah",
+  "alam nasyrah": "Al-Insyirah",
+
+  // Al-Alaq
+  "al alaq": "Al-Alaq",
+
+  // Al-Qariah
+  "al qariah": "Al-Qari'ah",
+
+  // At-Takatsur
+  "at takasur": "At-Takatsur",
+  "at takatsur": "At-Takatsur",
+
+  // Al-Asr
+  "al asr": "Al-'Asr",
+
+  // Quraisy
+  "qurays": "Quraisy",
+  "quraish": "Quraisy",
+
+  // Al-Maun
+  "al maun": "Al-Ma'un",
+
+  // Al-Kawthar
+  "al kausar": "Al-Kawthar",
+  "al kautsar": "Al-Kawthar",
+  "al kautsar": "Al-Kawthar",
+
+  // Al-Masad
+  "al lahab": "Al-Masad",
+  "al lahb": "Al-Masad",
+  "al masad": "Al-Masad",
+
+  // An-Naas
+  "an nas": "An-Naas",
+  "an naas": "An-Naas"
+};
+
+function normalizeRaporSurahName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function getRaporCanonicalSurahName(name) {
+  const normalized = normalizeRaporSurahName(name);
+
+  // Cari kecocokan langsung
+  const directMatch = RAPOR_SURAH_LIST.find(
+    surah => normalizeRaporSurahName(surah) === normalized
+  );
+
+  if (directMatch) return directMatch;
+
+  // Cari kecocokan melalui alias
+  for (const [alias, canonical] of Object.entries(RAPOR_SURAH_ALIASES)) {
+    if (normalizeRaporSurahName(alias) === normalized) {
+      return canonical;
+    }
+  }
+
+  // Jika tidak ditemukan, pertahankan nama aslinya
+  return String(name || "");
+}
+
+function getRaporSurahOrder(name) {
+  const canonicalName = getRaporCanonicalSurahName(name);
+
+  const index = RAPOR_SURAH_LIST.indexOf(canonicalName);
+
+  return index === -1 ? 999 : index;
+}
+
 function updateRaporSurahOptions(selectedSurah = ''){
   const juz = Number($('rmJuz')?.value);
   const select = $('rmSurah');
@@ -10680,7 +10819,10 @@ function renderRaporWorkspace(){
     getCurrentRapor();
 
 
-const memos = getCurrentMemorizations();
+const memos = getCurrentMemorizations().map(m => ({
+  ...m,
+  surah: getRaporCanonicalSurahName(m.surah)
+}));
 
 
   const cls =
