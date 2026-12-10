@@ -10177,43 +10177,15 @@ h58.font = {
   bold: false
 };
 
-
 /* =====================================================
-   G65 = NAMA KEPALA SEKOLAH
-   BOLD
+   TANDA TANGAN KEPALA SEKOLAH
 ===================================================== */
 
-const g65 =
-  sheet.getCell('G65');
-
-const headmasterName =
-  settings?.headmaster_name ||
-  settings?.kepala_sekolah_nama ||
-  '';
-
-g65.value =
-  raporExcelText(
-    headmasterName
-  );
-
-g65.font = {
-  ...(g65.font || {}),
-  bold: true
-};
-
-
-/* =====================================================
-   G66 = NIPY KEPALA SEKOLAH
-   TIDAK BOLD
-===================================================== */
-
-// Kosongkan tulisan NIPY lama
+// Kosongkan nama dan NIPY lama pada template
+sheet.getCell('G65').value = null;
 sheet.getCell('G66').value = null;
 
-// Kosongkan nama kepala sekolah lama
-sheet.getCell('G65').value = null;
-
-// Pasang gambar nama dan NIPY kepala sekolah
+// Pasang gambar tanda tangan kepala sekolah
 if (options.workbook) {
   raporExcelAddHeadmasterImage(options.workbook, sheet);
 }
@@ -10250,12 +10222,12 @@ sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
 ========================================================= */
 
 
+
 async function exportRaporExcel(){
 
   try{
 
-    const st =
-      window.raporState || {};
+    const st = window.raporState || {};
 
     if(!st.student_id){
       return toast(
@@ -10273,10 +10245,9 @@ async function exportRaporExcel(){
               : []
           );
 
-    const student =
-      students.find(
-        x => x.id === st.student_id
-      );
+    const student = students.find(
+      x => x.id === st.student_id
+    );
 
     if(!student){
       return toast(
@@ -10305,7 +10276,6 @@ async function exportRaporExcel(){
         ? data.memos
         : [];
 
-    // Maksimal dua sheet atau 62 surah.
     if(memos.length > 62){
       throw new Error(
         'Jumlah hafalan melebihi kapasitas dua sheet (62 surah).'
@@ -10314,7 +10284,6 @@ async function exportRaporExcel(){
 
     const usedNames = new Set();
 
-    // Nama sheet pertama.
     templateSheet.name =
       raporExcelSafeSheetName(
         student.nama,
@@ -10323,17 +10292,18 @@ async function exportRaporExcel(){
 
     if(memos.length <= 31){
 
-      // Hafalan maksimal 31 surah: satu sheet.
-  raporExcelFillSheet(sheet, data, {
-  memoOffset: 0,
-  showFinalGrade: true,
-  workbook: workbook
-});
+      await raporExcelFillSheet(
+        templateSheet,
+        data,
+        {
+          memoOffset: 0,
+          showFinalGrade: true,
+          workbook: workbook
+        }
+      );
 
     }else{
 
-      // Hafalan 32–62 surah: buat sheet kedua
-      // berdasarkan template asli sebelum sheet pertama diisi.
       const secondSheet =
         raporExcelCopyWorksheet(
           workbook,
@@ -10344,31 +10314,30 @@ async function exportRaporExcel(){
           )
         );
 
-      // SHEET 1: Surah 1–31.
-      // Nilai akhir dikosongkan.
+      // SHEET 1
       await raporExcelFillSheet(
         templateSheet,
         data,
         {
           memoOffset: 0,
-          showFinalGrade: false
+          showFinalGrade: false,
+          workbook: workbook
         }
       );
 
-      // SHEET 2: Surah 32–62.
-      // Nilai akhir ditampilkan di sini.
+      // SHEET 2
       await raporExcelFillSheet(
         secondSheet,
         data,
         {
           memoOffset: 31,
-          showFinalGrade: true
+          showFinalGrade: true,
+          workbook: workbook
         }
       );
 
     }
 
-    // Download file Excel.
     const buffer =
       await workbook.xlsx.writeBuffer();
 
