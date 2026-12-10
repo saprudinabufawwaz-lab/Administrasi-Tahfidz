@@ -9572,6 +9572,66 @@ function raporExcelNamaHalaqah(nama) {
   // Jika tidak cocok kategori di atas, tampilkan nama aslinya
   return teks;
 }
+
+
+function raporExcelCreateHeadmasterImage(data){
+
+  const canvas = document.createElement('canvas');
+
+  canvas.width = 520;
+  canvas.height = 190;
+
+  const ctx = canvas.getContext('2d');
+
+  // Latar transparan
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const settings = window.settings || {};
+
+  const name =
+    data?.teacherName !== undefined
+      ? (
+          settings.headmaster_name ||
+          settings.kepala_sekolah_nama ||
+          ''
+        )
+      : (
+          settings.headmaster_name ||
+          settings.kepala_sekolah_nama ||
+          ''
+        );
+
+  const nipy =
+    settings.headmaster_nipy ||
+    settings.headmaster_nip ||
+    settings.kepala_sekolah_nip ||
+    '';
+
+  // Judul
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+
+  ctx.font = '20px Arial';
+  ctx.fillText('Mengetahui,', 260, 30);
+
+  ctx.font = 'bold 20px Arial';
+  ctx.fillText('Kepala Sekolah', 260, 60);
+
+  // Nama kepala sekolah
+  ctx.font = 'bold 22px Arial';
+  ctx.fillText(name, 260, 145);
+
+  // NIPY
+  ctx.font = '18px Arial';
+  ctx.fillText(
+    nipy ? `NIPY. ${nipy}` : 'NIPY. -',
+    260,
+    175
+  );
+
+  return canvas.toDataURL('image/png');
+}
+
 async function raporExcelFillSheet(sheet, data, options = {}){
 
   sheet.getColumn('H').width = 14.29;
