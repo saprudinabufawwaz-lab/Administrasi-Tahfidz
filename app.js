@@ -9574,87 +9574,6 @@ function raporExcelNamaHalaqah(nama) {
 }
 
 
-
-
-function raporExcelCreateHeadmasterImage() {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = 520;
-  canvas.height = 150;
-
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const appSettings =
-    typeof settings !== 'undefined' ? settings : {};
-
-  const name =
-    appSettings?.headmaster_name ||
-    appSettings?.kepala_sekolah_nama ||
-    '';
-
-  const nipy =
-    appSettings?.headmaster_nipy ||
-    appSettings?.headmaster_nip ||
-    appSettings?.kepala_sekolah_nip ||
-    '';
-
-  ctx.fillStyle = '#000000';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-
-  // Judul
-  ctx.font = '16px Tahoma, Arial, sans-serif';
-  ctx.fillText('Mengetahui,', 0, 18);
-
-  ctx.fillText(
-    'Kepala SDITQ Abu Bakr Ash-Shiddiq',
-    0,
-    38
-  );
-
-  // Nama kepala sekolah
-  ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
-  ctx.fillText(name, 0, 105);
-
-  // Garis bawah nama
-  const nameWidth = ctx.measureText(name).width;
-
-  ctx.beginPath();
-  ctx.lineWidth = 1;
-  ctx.moveTo(0, 108);
-  ctx.lineTo(nameWidth, 108);
-  ctx.strokeStyle = '#000000';
-  ctx.stroke();
-
-  // NIPY dibuat lebih rapat ke nama
-  ctx.font = '16px Tahoma, Arial, sans-serif';
-  ctx.fillText(
-    nipy ? `NIPY. ${nipy}` : 'NIPY. -',
-    0,
-    128
-  );
-
-  return canvas.toDataURL('image/png');
-}
-
-
-function raporExcelAddHeadmasterImage(workbook, sheet) {
-  const imageData = raporExcelCreateHeadmasterImage();
-  const base64 = imageData.split(',')[1];
-
-  const imageId = workbook.addImage({
-    base64,
-    extension: 'png'
-  });
-
-  sheet.addImage(imageId, {
-    tl: { col: 5.5, row: 59.5 },
-    ext: { width: 390, height: 112 }
-  });
-}
-
-
 async function raporExcelFillSheet(sheet, data, options = {}){
 
   sheet.getColumn('H').width = 14.29;
@@ -10198,18 +10117,30 @@ h58.font = {
   bold: false
 };
 
+
 /* =====================================================
    TANDA TANGAN KEPALA SEKOLAH
 ===================================================== */
 
-// Kosongkan nama dan NIPY lama pada template
-sheet.getCell('G65').value = null;
-sheet.getCell('G66').value = null;
+const headmasterName =
+  settings?.headmaster_name ||
+  settings?.kepala_sekolah_nama ||
+  '';
 
-// Pasang gambar tanda tangan kepala sekolah
-if (options.workbook) {
-  raporExcelAddHeadmasterImage(options.workbook, sheet);
-}
+const headmasterNipy =
+  settings?.headmaster_nipy ||
+  settings?.headmaster_nip ||
+  settings?.kepala_sekolah_nip ||
+  '';
+
+sheet.getCell('G65').value =
+  raporExcelText(headmasterName);
+
+sheet.getCell('G66').value =
+  headmasterNipy
+    ? `NIPY. ${headmasterNipy}`
+    : 'NIPY. -';
+
   /*
  * B52 = LABEL ORANG TUA/WALI MURID
  * Kapitalisasi huruf M pada Murid
@@ -10319,7 +10250,6 @@ async function exportRaporExcel(){
         {
           memoOffset: 0,
           showFinalGrade: true,
-          workbook: workbook
         }
       );
 
@@ -10342,7 +10272,6 @@ async function exportRaporExcel(){
         {
           memoOffset: 0,
           showFinalGrade: false,
-          workbook: workbook
         }
       );
 
@@ -10353,7 +10282,6 @@ async function exportRaporExcel(){
         {
           memoOffset: 31,
           showFinalGrade: true,
-          workbook: workbook
         }
       );
 
