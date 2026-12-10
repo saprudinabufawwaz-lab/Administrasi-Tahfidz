@@ -9575,10 +9575,12 @@ function raporExcelNamaHalaqah(nama) {
 
 
 
+
 function raporExcelCreateHeadmasterImage() {
   const canvas = document.createElement('canvas');
+
   canvas.width = 520;
-  canvas.height = 190;
+  canvas.height = 150;
 
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -9598,26 +9600,44 @@ function raporExcelCreateHeadmasterImage() {
     '';
 
   ctx.fillStyle = '#000000';
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
 
-  ctx.font = '20px Arial';
-  ctx.fillText('Mengetahui,', 260, 30);
+  // Judul
+  ctx.font = '16px Tahoma, Arial, sans-serif';
+  ctx.fillText('Mengetahui,', 0, 18);
 
-  ctx.font = 'bold 20px Arial';
-  ctx.fillText('Kepala Sekolah', 260, 60);
+  ctx.fillText(
+    'Kepala SDITQ Abu Bakr Ash-Shiddiq',
+    0,
+    38
+  );
 
-  ctx.font = 'bold 22px Arial';
-  ctx.fillText(name, 260, 145);
+  // Nama kepala sekolah
+  ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
+  ctx.fillText(name, 0, 105);
 
-  ctx.font = '18px Arial';
+  // Garis bawah nama
+  const nameWidth = ctx.measureText(name).width;
+
+  ctx.beginPath();
+  ctx.lineWidth = 1;
+  ctx.moveTo(0, 108);
+  ctx.lineTo(nameWidth, 108);
+  ctx.strokeStyle = '#000000';
+  ctx.stroke();
+
+  // NIPY dibuat lebih rapat ke nama
+  ctx.font = '16px Tahoma, Arial, sans-serif';
   ctx.fillText(
     nipy ? `NIPY. ${nipy}` : 'NIPY. -',
-    260,
-    175
+    0,
+    128
   );
 
   return canvas.toDataURL('image/png');
 }
+
 
 function raporExcelAddHeadmasterImage(workbook, sheet) {
   const imageData = raporExcelCreateHeadmasterImage();
@@ -9629,10 +9649,11 @@ function raporExcelAddHeadmasterImage(workbook, sheet) {
   });
 
   sheet.addImage(imageId, {
-    tl: { col: 5.5, row: 63.5 },
-    ext: { width: 190, height: 50 }
+    tl: { col: 5.5, row: 59.5 },
+    ext: { width: 390, height: 112 }
   });
 }
+
 
 async function raporExcelFillSheet(sheet, data, options = {}){
 
