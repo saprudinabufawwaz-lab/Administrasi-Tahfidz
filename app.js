@@ -9574,40 +9574,29 @@ function raporExcelNamaHalaqah(nama) {
 }
 
 
-function raporExcelCreateHeadmasterImage(data){
 
+function raporExcelCreateHeadmasterImage() {
   const canvas = document.createElement('canvas');
-
   canvas.width = 520;
   canvas.height = 190;
 
   const ctx = canvas.getContext('2d');
-
-  // Latar transparan
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const settings = window.settings || {};
+  const appSettings =
+    typeof settings !== 'undefined' ? settings : {};
 
   const name =
-    data?.teacherName !== undefined
-      ? (
-          settings.headmaster_name ||
-          settings.kepala_sekolah_nama ||
-          ''
-        )
-      : (
-          settings.headmaster_name ||
-          settings.kepala_sekolah_nama ||
-          ''
-        );
-
-  const nipy =
-    settings.headmaster_nipy ||
-    settings.headmaster_nip ||
-    settings.kepala_sekolah_nip ||
+    appSettings?.headmaster_name ||
+    appSettings?.kepala_sekolah_nama ||
     '';
 
-  // Judul
+  const nipy =
+    appSettings?.headmaster_nipy ||
+    appSettings?.headmaster_nip ||
+    appSettings?.kepala_sekolah_nip ||
+    '';
+
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'center';
 
@@ -9617,11 +9606,9 @@ function raporExcelCreateHeadmasterImage(data){
   ctx.font = 'bold 20px Arial';
   ctx.fillText('Kepala Sekolah', 260, 60);
 
-  // Nama kepala sekolah
   ctx.font = 'bold 22px Arial';
   ctx.fillText(name, 260, 145);
 
-  // NIPY
   ctx.font = '18px Arial';
   ctx.fillText(
     nipy ? `NIPY. ${nipy}` : 'NIPY. -',
@@ -9630,6 +9617,21 @@ function raporExcelCreateHeadmasterImage(data){
   );
 
   return canvas.toDataURL('image/png');
+}
+
+function raporExcelAddHeadmasterImage(workbook, sheet) {
+  const imageData = raporExcelCreateHeadmasterImage();
+  const base64 = imageData.split(',')[1];
+
+  const imageId = workbook.addImage({
+    base64,
+    extension: 'png'
+  });
+
+  sheet.addImage(imageId, {
+    tl: { col: 5.5, row: 63.5 },
+    ext: { width: 190, height: 50 }
+  });
 }
 
 async function raporExcelFillSheet(sheet, data, options = {}){
@@ -10205,25 +10207,16 @@ g65.font = {
    TIDAK BOLD
 ===================================================== */
 
-const g66 =
-  sheet.getCell('G66');
+// Kosongkan tulisan NIPY lama
+sheet.getCell('G66').value = null;
 
-const headmasterNipy =
-  settings?.headmaster_nipy ||
-  settings?.headmaster_nip ||
-  settings?.kepala_sekolah_nip ||
-  '';
+// Kosongkan nama kepala sekolah lama
+sheet.getCell('G65').value = null;
 
-g66.value =
-  headmasterNipy
-    ? `NIPY. ${headmasterNipy}`
-    : 'NIPY. -';
-
-g66.font = {
-  ...(g66.font || {}),
-  bold: false
-};
-
+// Pasang gambar nama dan NIPY kepala sekolah
+if (options.workbook) {
+  raporExcelAddHeadmasterImage(options.workbook, sheet);
+}
   /*
  * B52 = LABEL ORANG TUA/WALI MURID
  * Kapitalisasi huruf M pada Murid
@@ -10331,14 +10324,11 @@ async function exportRaporExcel(){
     if(memos.length <= 31){
 
       // Hafalan maksimal 31 surah: satu sheet.
-      await raporExcelFillSheet(
-        templateSheet,
-        data,
-        {
-          memoOffset: 0,
-          showFinalGrade: true
-        }
-      );
+  raporExcelFillSheet(sheet, data, {
+  memoOffset: 0,
+  showFinalGrade: true,
+  workbook: workbook
+});
 
     }else{
 
