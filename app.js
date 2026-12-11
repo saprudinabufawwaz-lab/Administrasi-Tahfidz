@@ -10129,7 +10129,20 @@ sheet.getCell('G66').value =
  * B52 = LABEL ORANG TUA/WALI MURID
  * Kapitalisasi huruf M pada Murid
  */
+/* =====================================================
+   TANDA TANGAN ORANG TUA / WALI MURID
+===================================================== */
+
+// Hapus sisa tulisan lama dari template
+sheet.getCell('A52').value = null;
+
+// Tampilkan satu tulisan yang benar
 sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
+  /* =====================================================
+   ATUR LEBAR KOLOM G
+===================================================== */
+
+sheet.getColumn(7).width = 32.71;
 
   /* =====================================================
      GRIDLINES
