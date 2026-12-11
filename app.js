@@ -10133,11 +10133,11 @@ sheet.getCell('G66').value =
    TANDA TANGAN ORANG TUA / WALI MURID
 ===================================================== */
 
-// Hapus sisa tulisan lama dari template
-sheet.getCell('A52').value = null;
+// Tampilkan tulisan pada A52
+sheet.getCell('A52').value = 'Orang Tua/Wali Murid';
 
-// Tampilkan satu tulisan yang benar
-sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
+// Jangan mengubah B52 karena kemungkinan merupakan
+// bagian dari sel gabungan A52:B52
   /* =====================================================
    ATUR LEBAR KOLOM G
 ===================================================== */
