@@ -9598,65 +9598,53 @@ const memoOffset = Number.isInteger(options.memoOffset)
 
 const showFinalGrade = options.showFinalGrade !== false;
 
-  /* =====================================================
-     IDENTITAS MURID
-  ===================================================== */
 
-  const studentName =
-    student?.nama ||
-    '';
+/* =====================================================
+   IDENTITAS MURID
+   Mengikuti posisi asli template Excel
+===================================================== */
 
-  const studentNis =
-    student?.nis ||
-    student?.nisn ||
-    '';
+const studentName =
+  student?.nama || '';
 
-  const schoolName =
-    settings?.institution_name ||
-    '';
-const schoolAddress =
-  settings?.institution_address ||
+const studentNis =
+  student?.nis ||
+  student?.nisn ||
   '';
 
- /*
- * F4 = NAMA MURID
- * Huruf awal setiap kata kapital.
- * BOLD
- */
-const f4 = sheet.getCell('F4');
+const schoolName =
+  settings?.institution_name || '';
 
-f4.value = raporExcelNamaFormat(studentName);
+const schoolAddress =
+  settings?.institution_address || '';
 
-const f4Font = f4.font || {};
+/* E4 = NAMA MURID */
+const e4 = sheet.getCell('E4');
 
-f4.font = {
-  ...f4Font,
+e4.value = raporExcelNamaFormat(studentName);
+
+e4.font = {
+  ...(e4.font || {}),
   bold: true
 };
 
-  /*
-   * F5 = NIS / NISN
-   */
-  sheet.getCell('F5').value =
-    raporExcelText(
-      studentNis
-    );
+/* E5 = NIS / NISN */
+sheet.getCell('E5').value =
+  raporExcelText(studentNis);
 
+/* E6 = NAMA SEKOLAH */
+sheet.getCell('E6').value =
+  raporExcelText(schoolName);
 
-  /*
-   * F6 = NAMA SEKOLAH
-   */
-  sheet.getCell('F6').value =
-    raporExcelText(
-      schoolName
-    );
-
-
- /*
- * F7 = ALAMAT SEKOLAH
- */
-sheet.getCell('F7').value =
+/* E7 = ALAMAT SEKOLAH */
+sheet.getCell('E7').value =
   raporExcelText(schoolAddress);
+
+/* Bersihkan kolom tambahan yang sebelumnya salah terisi */
+sheet.getCell('F4').value = null;
+sheet.getCell('F5').value = null;
+sheet.getCell('F6').value = null;
+sheet.getCell('F7').value = null;
 
 
   /* =====================================================
@@ -10164,10 +10152,38 @@ sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
 
 }
 
+/* =====================================================
+   PAKSA SEMUA TULISAN MENJADI HITAM
+   Mempertahankan bold, italic, ukuran,
+   jenis font, dan format lainnya.
+===================================================== */
 
-/* =========================================================
-   EXPORT SATU MURID
-========================================================= */
+for (
+  let rowNumber = 1;
+  rowNumber <= sheet.rowCount;
+  rowNumber++
+) {
+
+  const row = sheet.getRow(rowNumber);
+
+  for (
+    let colNumber = 1;
+    colNumber <= sheet.columnCount;
+    colNumber++
+  ) {
+
+    const cell = row.getCell(colNumber);
+
+    cell.font = {
+      ...(cell.font || {}),
+      color: {
+        argb: 'FF000000'
+      }
+    };
+
+  }
+
+}
 
 
 
