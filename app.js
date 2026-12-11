@@ -9991,10 +9991,6 @@ if (memo) {
    E48 = TITIK DUA
    F48:K49 = MERGED CELL
 ===================================================== */
-
-// Gabungkan area catatan
-sheet.mergeCells('F48:K49');
-
 // B48 = LABEL CATATAN GURU
 const labelCatatan = sheet.getCell('B48');
 
