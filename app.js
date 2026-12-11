@@ -10130,6 +10130,7 @@ sheet.getCell('G66').value =
  * Kapitalisasi huruf M pada Murid
  */
 sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
+
   /* =====================================================
      GRIDLINES
   ===================================================== */
@@ -10150,41 +10151,42 @@ sheet.getCell('B52').value = 'Orang Tua/Wali Murid';
 
   }
 
-}
 
-/* =====================================================
-   PAKSA SEMUA TULISAN MENJADI HITAM
-   Mempertahankan bold, italic, ukuran,
-   jenis font, dan format lainnya.
-===================================================== */
-
-for (
-  let rowNumber = 1;
-  rowNumber <= sheet.rowCount;
-  rowNumber++
-) {
-
-  const row = sheet.getRow(rowNumber);
+  /* =====================================================
+     PAKSA SEMUA TULISAN MENJADI HITAM
+     Mempertahankan bold, italic, ukuran,
+     jenis font, dan format lainnya.
+  ===================================================== */
 
   for (
-    let colNumber = 1;
-    colNumber <= sheet.columnCount;
-    colNumber++
+    let rowNumber = 1;
+    rowNumber <= sheet.rowCount;
+    rowNumber++
   ) {
 
-    const cell = row.getCell(colNumber);
+    const row = sheet.getRow(rowNumber);
 
-    cell.font = {
-      ...(cell.font || {}),
-      color: {
-        argb: 'FF000000'
-      }
-    };
+    for (
+      let colNumber = 1;
+      colNumber <= sheet.columnCount;
+      colNumber++
+    ) {
+
+      const cell = row.getCell(colNumber);
+
+      cell.font = {
+        ...(cell.font || {}),
+        color: {
+          argb: 'FF000000'
+        }
+      };
+
+    }
 
   }
 
-}
-
+} 
+// PENUTUP FUNGSI RAPOREXCELFILLSHEET
 
 
 async function exportRaporExcel(){
