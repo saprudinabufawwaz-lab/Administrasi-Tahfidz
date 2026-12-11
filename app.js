@@ -10197,7 +10197,32 @@ sheet.getColumn(7).width = 32.71;
     }
 
   }
+/* =====================================================
+   PENGATURAN CETAK RAPOR
+   Mengikuti pengaturan WPS Office
+===================================================== */
 
+// Lebar kolom G
+sheet.getColumn(7).width = 32.71;
+
+// Margin halaman (inci)
+sheet.pageMargins = {
+  left: 0.40,
+  right: 0.40,
+  top: 0.40,
+  bottom: 1.00,
+  header: 0.50,
+  footer: 0.50
+};
+
+// Skala dan posisi cetak
+sheet.pageSetup = {
+  ...(sheet.pageSetup || {}),
+  scale: 72,
+  fitToPage: false,
+  horizontalCentered: true,
+  verticalCentered: true
+};
 } 
 // PENUTUP FUNGSI RAPOREXCELFILLSHEET
 
